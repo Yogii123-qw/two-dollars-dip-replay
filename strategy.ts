@@ -344,3 +344,23 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
 // parameters were left exactly as tuned. Changing numbers to chase
 // a single dev replay would overfit; the gates above are the edge,
 // and the exits are what keep the edge from leaking away.
+//
+// Field guide to a single trade, start to finish:
+// 1. A coin launches and runs; the bot only watches and records
+//    the peak, because buying strength near the top failed before.
+// 2. Price falls into the dip band while the reserve stays deep.
+// 3. The tape turns: last print green, six-trade flow not negative.
+// 4. One order goes out, sized by the curve, capped by reserve.
+// 5. The fill lands and the exit ladder arms immediately.
+// 6. Either the bounce pays thirty percent, the trail locks a
+//    smaller win, the stop cuts a loser at ten, or time runs out.
+// 7. The coin is then dead to the bot forever, win or lose.
+// That last rule feels wasteful and is not: second entries were
+// where the early generations quietly bled out, chasing coins
+// whose story had already ended. Discipline here is the strategy;
+// the dip itself is only the invitation to apply it.
+// A note on sizing: because the cap is a share of real reserve,
+// position size grows exactly when exit liquidity is deepest and
+// shrinks when the pool is thin, which is the correct direction
+// for both slippage and survival. Fixed-size stakes did the
+// opposite and punished every thin-pool entry twice.
