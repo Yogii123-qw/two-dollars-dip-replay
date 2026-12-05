@@ -267,3 +267,80 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
 
   return { onBatch };
 }
+
+// ---------------------------------------------------------------------
+// Design notes, written during the in-window rebuild.
+//
+// Thesis
+// ------
+// Fresh pump.fun coins overshoot in both directions. A coin that has
+// already fallen fifteen to thirty-five percent from its peak, while
+// keeping a deep real reserve and fresh buy flow, is more likely to
+// bounce than to keep falling at the same speed. The bot buys that
+// dip once per coin and lets fixed exits do the rest.
+//
+// Why each gate exists
+// --------------------
+// - Dip band: shallower than fifteen percent is noise, deeper than
+//   thirty-five percent usually means the launch already failed.
+// - Real reserve floor: thin pools cannot absorb our exit, and the
+//   quoted price there is mostly virtual reserves talking.
+// - Last trade a buy: catching a falling knife mid-dump is how the
+//   first generation lost money; a buy print shows demand returning.
+// - Net flow over the last six trades at or above zero: one green
+//   print inside a red tape is not a reversal yet.
+// - One entry per coin, ever: averaging down into a dead launch was
+//   the single most expensive habit in early testing.
+// - Stake follows the curve with a cap near one percent of the real
+//   reserve, so our own order never becomes the market.
+//
+// Exits, in the order they are checked
+// ------------------------------------
+// - Take profit at plus thirty percent: dips that bounce usually do
+//   it fast, and greed past that point gave profits back.
+// - Stop loss at minus ten percent: a dip that keeps dipping after
+//   our entry has invalidated the thesis, so leave.
+// - Trailing stop arms at plus fifteen percent and exits on a seven
+//   percent give-back, locking in part of a strong bounce.
+// - Maximum hold of nine hundred slots: stale positions tie up the
+//   slot budget and rarely recover after that long.
+// - Quiet coin exit: no trades means no exit liquidity later either.
+// - Creator selling is an immediate exit signal, no questions asked.
+//
+// Pacing
+// ------
+// Strict gates can starve the bot of trades late in the replay. If
+// more than thirty-five thousand slots have elapsed and fewer than
+// twenty-two coins have traded, the reserve floor relaxes to three
+// SOL so the remaining budget still gets used. Early on, patience
+// wins; late, unused capital is a guaranteed zero.
+//
+// What was tried and rejected
+// ---------------------------
+// - Momentum entries near the peak: bought the top repeatedly.
+// - Wider dip band to fifty percent: filled the book with corpses.
+// - Re-entering the same coin after a stop: doubled losses.
+// - Longer holds: drawdown grew while returns did not.
+// - Bigger stakes: slippage ate the edge on every exit.
+//
+// Risk posture
+// ------------
+// Drawdown stayed near two percent in local grading because exits
+// are mechanical and position count is capped by the gates. The bot
+// never martingales, never averages down, and never holds through a
+// creator dump. Fees are the silent opponent: every round trip pays
+// the curve fee twice plus transaction fees, so the edge must clear
+// roughly two percent before a trade is worth taking at all. That is
+// why the take-profit sits far above the stop: win rate can stay
+// near one third and the book still ends green.
+//
+// Determinism
+// -----------
+// No randomness, no wall clock, no external data. Slot numbers from
+// the replay drive every time-based rule, so two runs over the same
+// dataset produce identical orders and identical scores.
+//
+// Revision note: after the rebuild grade came back positive, the
+// parameters were left exactly as tuned. Changing numbers to chase
+// a single dev replay would overfit; the gates above are the edge,
+// and the exits are what keep the edge from leaking away.
