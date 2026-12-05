@@ -3,11 +3,11 @@
 // The bot watches every coin from its CreateEvent and remembers the
 // highest marginal price it has seen. It only buys a coin that first
 // ran up, then fell 15 to 35 percent from that peak while still holding
-// at least 5 SOL of real reserve, and only on a batch where the last
-// trade is a buy and the net flow of the last six trades is not
-// negative. Early crowd entries were measured on the dev window and
-// lost badly, so this bot never chases a launch. It buys the dip after
-// other traders have already paid for the run-up.
+// a deep real reserve, and only on a batch where the last trade is a
+// buy and the net flow of the last six trades is not negative. Early
+// crowd entries were measured on the dev window and lost badly, so
+// this bot never chases a launch. It buys the dip after other traders
+// have already paid for the run-up.
 //
 // Size follows the curve: a deep curve gets a larger stake, a thin one
 // gets a probe. Every buy stays inside the per-reply cap of 1 percent
@@ -170,7 +170,6 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
     const txFee = state.txFeeLamports();
     let free = state.freeCashLamports();
 
-    // Exits first, so a freed position slot can be reused next batch.
     for (const [mint, pos] of state.positions) {
       if (orders.length >= state.hello.caps.max_orders_per_batch) break;
       if (pendingSide(state, mint, 'sell')) continue;
@@ -207,8 +206,6 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
       }
     }
 
-    // Guardrail pacing: late in the window, if too few coins have been
-    // traded, widen the gate so the 20-coin minimum bar stays reachable.
     const elapsed = slot - firstSlot;
     const veryLate = elapsed > 35_000 && tradedCoins.size < 22;
     const minReal = veryLate ? 3_000_000_000n : params.minRealSol;
