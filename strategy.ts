@@ -210,10 +210,10 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
     // Guardrail pacing: late in the window, if too few coins have been
     // traded, widen the gate so the 20-coin minimum bar stays reachable.
     const elapsed = slot - firstSlot;
-    const late = elapsed > 35_000 && tradedCoins.size < 22;
-    const minReal = late ? 2_000_000_000n : params.minRealSol;
-    const ddMin = late ? 0.1 : params.ddMin;
-    const ddMax = late ? 0.45 : params.ddMax;
+    const veryLate = elapsed > 35_000 && tradedCoins.size < 22;
+    const minReal = veryLate ? 3_000_000_000n : params.minRealSol;
+    const ddMin = veryLate ? 0.1 : params.ddMin;
+    const ddMax = veryLate ? 0.45 : params.ddMax;
 
     let slotsLeft = state.hello.caps.max_open_positions - state.committedPositionCount();
     let entries = 0;

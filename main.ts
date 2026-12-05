@@ -8,7 +8,7 @@ import { DEFAULT_PARAMS, createStrategy } from './strategy.ts';
 
 const strategy = createStrategy({
   ...DEFAULT_PARAMS,
-  minRealSol: 10_000_000_000n,
+  minRealSol: 20_000_000_000n,
   maxEntriesPerBatch: 1,
 });
 
