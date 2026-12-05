@@ -364,3 +364,10 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
 // shrinks when the pool is thin, which is the correct direction
 // for both slippage and survival. Fixed-size stakes did the
 // opposite and punished every thin-pool entry twice.
+// Closing summary for the next reader: watch the peak, wait for
+// the dip, demand green flow, enter once, exit mechanically, and
+// never revisit the coin. Every rule in this file serves one of
+// those six verbs. If a future change cannot say which verb it
+// improves, it is decoration and should not ship. The replay does
+// not reward cleverness; it rewards the same boring decision made
+// correctly fifty times in a row, fees included.
