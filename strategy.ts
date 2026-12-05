@@ -84,16 +84,17 @@ function priceOf(virtualQuote: bigint, virtualToken: bigint): number {
 }
 
 function stakeFor(realSol: bigint): bigint {
-  if (realSol >= 30_000_000_000n) return 450_000_000n;
-  if (realSol >= 15_000_000_000n) return 250_000_000n;
-  if (realSol >= 8_000_000_000n) return 120_000_000n;
-  return 50_000_000n;
+  if (realSol >= 30_000_000_000n) return 300_000_000n;
+  if (realSol >= 15_000_000_000n) return 150_000_000n;
+  if (realSol >= 8_000_000_000n) return 80_000_000n;
+  return 40_000_000n;
 }
 
 export function createStrategy(params: Params = DEFAULT_PARAMS) {
   const tracks = new Map<Pubkey, Track>();
   const held = new Map<Pubkey, Held>();
   const tradedCoins = new Set<Pubkey>();
+  const enteredCoins = new Set<Pubkey>();
   let firstSlot = -1;
 
   function pendingSide(state: BotState, mint: Pubkey, side: 'buy' | 'sell'): boolean {
@@ -219,6 +220,7 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
     const candidates: { mint: Pubkey; real: bigint; amount: bigint }[] = [];
 
     for (const [mint, t] of tracks) {
+      if (enteredCoins.has(mint)) continue;
       if (state.positions.has(mint)) continue;
       if (pendingSide(state, mint, 'buy')) continue;
       if (slot < t.coolUntil) continue;
@@ -257,6 +259,7 @@ export function createStrategy(params: Params = DEFAULT_PARAMS) {
         quote_lamports: c.amount,
         max_slippage_bps: 500,
       });
+      enteredCoins.add(c.mint);
       free -= c.amount + txFee;
       slotsLeft -= 1;
       entries += 1;
